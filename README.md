@@ -1,5 +1,7 @@
 # AMR surveillance: which resistance is rising, and can we trust the number?
 
+[![ci](https://github.com/miriamkiarie/amr-surveillance/actions/workflows/ci.yml/badge.svg)](https://github.com/miriamkiarie/amr-surveillance/actions/workflows/ci.yml)
+
 Bacteria that resist antibiotics are tracked by sequencing them and by testing them in the lab.
 NCBI Pathogen Detection publishes both for isolates from all over the world. This project loads
 those exports, explains what the genes mean in plain words, and shows trends with honest
@@ -87,6 +89,29 @@ Version 0.4.0 changed the tables, and it refuses a warehouse built by an older v
 - **How to read it:** the jump from 3% to 85% almost certainly reflects which hospitals and studies uploaded samples each year, not a real change across Kenya. NCBI isolates are not a random sample. Say this every time you show these numbers.
 - 47 isolates dated 1905 (a placeholder) are treated as unknown year. The headline quotes the latest year with at least 30 isolates, never a year with 1.
 - 15 lab results are too few to test genes against the lab; the Gene vs lab tab says so.
+
+## How changes get shipped (CI/CD)
+
+```mermaid
+flowchart LR
+  P[Push] --> C[Style, security scan,<br/>tests, known-vulnerability check]
+  C -- all pass --> B[Build the image]
+  B --> T[Start it and try it]
+  T -- main branch only --> R[(Image store,<br/>tagged with the commit)]
+  C -- any fail --> X[Stop]
+  T -- fail --> X
+```
+
+The steps are in [.github/workflows/ci.yml](.github/workflows/ci.yml). The trial run loads an empty inbox, draws the dashboard page and checks that the server answers. It holds no real data, so it proves the app starts, not that the numbers are right. The tests do that part.
+The image that was tried is the one that gets published, as `ghcr.io/miriamkiarie/amr-surveillance`, tagged `latest` and `sha-` plus the first
+12 characters of the commit. To go back to an older version, run the older tag. Nothing is deployed to a public website: the pipeline stops at a ready-to-run image.
+
+To run it with Docker, using your own `data` folder:
+
+    docker build -t amr .
+    docker run --rm -p 127.0.0.1:8501:8501 -v "${PWD}/data:/app/data" amr
+
+Then open http://127.0.0.1:8501. To load files first, add `python scripts/ingest.py` to the end of the second command.
 
 ## What was and was not run
 
