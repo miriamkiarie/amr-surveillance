@@ -1,0 +1,13 @@
+warehouse: data/warehouse/amr.duckdb
+default_organism_group: "E.coli and Shigella"
+default_country: Kenya
+default_gene_class: "ESBL (CTX-M)"
+small_n: 30          # years with fewer isolates than this are drawn hollow and never ranked
+
+# A file that breaks one of these is refused or held, never half-loaded. Shares run from 0 to 1.
+limits:
+  max_file_mb: 130                  # largest size tested; needs about 2 GB of memory
+  max_blank_id_share: 0.01          # rows with no isolate accession
+  max_unreadable_date_share: 0.05   # dates that do not start with a year, e.g. re-saved by Excel
+  max_unknown_ast_share: 0.05       # lab codes that are not S, I, R, SDD, NS or ND
+  max_row_drop: 0.20                # held for approval if this much smaller, or if a column loses this share of its values
